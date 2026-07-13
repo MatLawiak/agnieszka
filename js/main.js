@@ -101,6 +101,28 @@
   const statusEl  = form.querySelector('.form-status');
   const submitBtn = form.querySelector('.form-submit-btn');
 
+  const LANG = document.documentElement.lang === 'en' ? 'en' : 'pl';
+  const T = {
+    pl: {
+      required:      'To pole jest wymagane.',
+      consent:       'Zgoda jest wymagana.',
+      email:         'Podaj prawidłowy adres e-mail.',
+      phone:         'Podaj prawidłowy numer telefonu.',
+      messageLen:    'Wiadomość musi mieć co najmniej 10 znaków.',
+      successText:   'Dziękuję! Wiadomość wysłana. Odezwę się w ciągu 24 godzin.',
+      errorPrefix:   'Coś poszło nie tak. Napisz bezpośrednio na',
+    },
+    en: {
+      required:      'This field is required.',
+      consent:       'Consent is required.',
+      email:         'Please enter a valid email address.',
+      phone:         'Please enter a valid phone number.',
+      messageLen:    'Your message must be at least 10 characters long.',
+      successText:   'Thank you! Your message has been sent. I’ll get back to you within 24 hours.',
+      errorPrefix:   'Something went wrong. Please email me directly at',
+    },
+  }[LANG];
+
   // --- Walidacja pól ---
   function validateField(input) {
     const group    = input.closest('.form-group') || input.closest('.form-consent');
@@ -110,25 +132,25 @@
 
     if (input.type === 'checkbox') {
       isValid = input.checked;
-      message = 'Zgoda jest wymagana.';
+      message = T.consent;
     } else if (!input.value.trim()) {
       isValid = false;
-      message = 'To pole jest wymagane.';
+      message = T.required;
     } else if (input.type === 'email') {
       const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRe.test(input.value.trim())) {
         isValid = false;
-        message = 'Podaj prawidłowy adres e-mail.';
+        message = T.email;
       }
     } else if (input.type === 'tel' && input.value.trim()) {
       const telRe = /^[\+\d\s\-\(\)]{7,20}$/;
       if (!telRe.test(input.value.trim())) {
         isValid = false;
-        message = 'Podaj prawidłowy numer telefonu.';
+        message = T.phone;
       }
     } else if (input.tagName === 'TEXTAREA' && input.value.trim().length < 10) {
       isValid = false;
-      message = 'Wiadomość musi mieć co najmniej 10 znaków.';
+      message = T.messageLen;
     }
 
     input.classList.toggle('error', !isValid);
@@ -183,7 +205,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          <span>Dziękuję! Wiadomość wysłana. Odezwę się w ciągu 24 godzin.</span>
+          <span>${T.successText}</span>
         `;
         form.reset();
         // Scroll do statusu
@@ -202,7 +224,7 @@
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
           <line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
-        <span>Coś poszło nie tak. Napisz bezpośrednio na <a href="mailto:kontakt@aslcoaching.pl">kontakt@aslcoaching.pl</a></span>
+        <span>${T.errorPrefix} <a href="mailto:kontakt@aslcoaching.pl">kontakt@aslcoaching.pl</a></span>
       `;
       console.error('Form error:', err);
     } finally {
